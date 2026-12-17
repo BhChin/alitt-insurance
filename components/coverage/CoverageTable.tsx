@@ -79,7 +79,7 @@ export function CoverageTable() {
           {c.notInsurance.items.map((item, i) => (
             <li key={i} className="flex items-baseline gap-2">
               <span aria-hidden="true" className="furniture">
-                —
+                ·
               </span>
               <Copy value={item} />
             </li>
