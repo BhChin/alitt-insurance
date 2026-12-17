@@ -1,0 +1,43 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3017"
+      ],
+      "port": 3017
+    },
+    {
+      "name": "dev-2",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "cross-env",
+        "NEXT_DIST_DIR=.next-2",
+        "next",
+        "dev",
+        "-p",
+        "3019"
+      ],
+      "port": 3019
+    },
+    {
+      "name": "prod-shots",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "cross-env",
+        "NEXT_DIST_DIR=.next-shots",
+        "next",
+        "start",
+        "-p",
+        "3021"
+      ],
+      "port": 3021
+    }
+  ]
+}

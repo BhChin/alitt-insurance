@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+npm-debug.log*
+.DS_Store
+
+.vercel
+.next-2/
+.next-shots/
+shots/
+.claude/settings.local.json
+.env

@@ -1,0 +1,904 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * html.motion is set before first paint by the inline script in the root
+ * layout when scripts run and the OS allows motion. Every animated first
+ * frame keys off it. Without it (no JS, or reduced motion) the page is the
+ * finished, static state: nothing hidden, nothing waiting to draw.
+ */
+
+@layer base {
+  :root {
+    /* The highlighter. Drains to grey in Legalese (pass-2 brief §2). */
+    --hl: #ffe83d;
+  }
+  html[data-register="legal"] {
+    --hl: #d9d9d9;
+  }
+
+  html {
+    background: #101214; /* colophon ink shows on overscroll at the bottom */
+    color: theme("colors.ink.DEFAULT");
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 4.5rem; /* clear the sticky form header */
+  }
+
+  body {
+    @apply bg-paper-original font-sans text-body text-ink;
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Visible focus everywhere: a pen-blue box, offset so it never sits on ink rules. */
+  :focus-visible {
+    outline: 2px solid theme("colors.pen");
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #ffe83d;
+    color: #101214;
+  }
+
+  a {
+    color: theme("colors.pen");
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+}
+
+@layer components {
+  /* Form furniture: field labels, clause numbers, form codes. */
+  .furniture {
+    @apply font-mono text-furniture font-medium uppercase;
+  }
+
+  .big-print {
+    @apply font-big font-normal;
+    letter-spacing: -0.02em;
+    font-variation-settings: normal;
+  }
+
+  /* A placeholder still waiting on the client. Loud on purpose. */
+  .placeholder {
+    @apply font-mono;
+    font-size: 0.72em;
+    letter-spacing: 0.02em;
+    font-weight: 500;
+    vertical-align: 0.08em;
+    padding: 0.05em 0.35em;
+    border: 1px dashed currentColor;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  /* The typed signature in § 6. Besley italic: a signature, not a margin note. */
+  .pen-note {
+    @apply font-big italic text-pen;
+    font-family: var(--font-besley-italic), var(--font-besley), Georgia, serif;
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+
+  /* Ink rules used by tables and field boxes. */
+  .rule-t {
+    border-top: 1px solid theme("colors.ink.DEFAULT");
+  }
+  .rule-b {
+    border-bottom: 1px solid theme("colors.ink.DEFAULT");
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Checkbox: pen X draws in, stroke by stroke.                       */
+  /* ---------------------------------------------------------------- */
+  .pen-tick {
+    opacity: 0;
+  }
+  .pen-tick path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.2s cubic-bezier(0.55, 0, 0.35, 1);
+  }
+  .pen-tick path + path {
+    transition-delay: 0.14s;
+  }
+  .peer:checked ~ .pen-tick {
+    opacity: 1;
+  }
+  .peer:checked ~ .pen-tick path {
+    stroke-dashoffset: 0;
+  }
+
+  /* ================================================================ */
+  /* Annotations (pass-2 brief §4)                                     */
+  /* ================================================================ */
+
+  /* Highlighter: a stroke over the text, multiplied so ink stays black. */
+  .hl {
+    position: relative;
+  }
+  .hl-mark {
+    position: absolute;
+    left: -0.14em;
+    top: 0.12em;
+    width: calc(100% + 0.28em);
+    height: calc(100% - 0.08em);
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    fill: var(--hl);
+    clip-path: inset(-10% -2% -10% -2%);
+    transition:
+      clip-path 0.7s cubic-bezier(0.6, 0, 0.3, 1),
+      fill 0.25s ease;
+  }
+  .motion .hl[data-draw]:not([data-drawn]) .hl-mark {
+    clip-path: inset(-10% 102% -10% -2%);
+  }
+
+  /* Pen marks: paths with pathLength=1, drawn by stroke-dashoffset. */
+  .pen-svg {
+    color: theme("colors.pen");
+    stroke-width: 2.2px;
+    overflow: visible;
+  }
+  .ink-path {
+    stroke-dasharray: 1 1.02;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.55s cubic-bezier(0.55, 0.05, 0.4, 1);
+  }
+  .motion [data-draw]:not([data-drawn]) .ink-path {
+    stroke-dashoffset: 1;
+  }
+
+  /* Every pen annotation leaves in Legalese: fade over 250ms, then out of the a11y tree. */
+  .annot {
+    transition:
+      opacity 0.25s ease,
+      visibility 0s linear 0s;
+  }
+  html[data-register="legal"] .annot {
+    opacity: 0 !important;
+    visibility: hidden;
+    transition:
+      opacity 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+
+  /*
+   * Pen circles and underlines (PenMark, pass-3 brief A1). The anchor stays
+   * on one line so the break falls before it; PenMark drops that (data-wrap)
+   * only when a whole line can't hold it, and then underlines each line.
+   */
+  .mark-glue {
+    display: inline;
+    white-space: nowrap;
+  }
+  .mark-glue:has(.pen-mark[data-wrap]) {
+    white-space: normal;
+  }
+  .pen-mark {
+    position: relative;
+    display: inline;
+    white-space: nowrap;
+  }
+  .pen-mark:not([data-wrap]) .placeholder {
+    white-space: nowrap;
+  }
+  .pen-mark[data-wrap],
+  .pen-mark[data-wrap] .placeholder {
+    white-space: normal;
+  }
+  .pen-mark-origin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+  }
+  .pen-mark-svg {
+    position: absolute;
+    pointer-events: none;
+    overflow: visible;
+  }
+  /* Before measuring, and without JS: a plain pen underline that wraps with the text. */
+  .pen-mark:not([data-measured]) {
+    text-decoration: underline;
+    text-decoration-color: theme("colors.pen");
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+    text-decoration-skip-ink: none;
+  }
+  html[data-register="legal"] .pen-mark {
+    text-decoration-color: transparent;
+  }
+
+  .pen-tick-mark {
+    display: inline-block;
+    width: 34px;
+    height: 26px;
+  }
+  .pen-tick-mark svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Margin notes: handwriting in pen, never under 22px. Inline under the text on phones. */
+  .margin-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+    color: theme("colors.pen");
+    pointer-events: none;
+  }
+  .note-text {
+    font-family: var(--font-hand), cursive;
+    font-size: 27px;
+    line-height: 0.95;
+    letter-spacing: 0.005em;
+    color: theme("colors.pen");
+    transform: rotate(-2.5deg);
+    transform-origin: 0 50%;
+  }
+  .margin-note .note-text {
+    display: block;
+    max-width: 13rem;
+    clip-path: inset(-20% -5% -20% -5%);
+    transition: clip-path 0.7s ease;
+  }
+  .motion .margin-note[data-draw]:not([data-drawn]) .note-text {
+    clip-path: inset(-20% 105% -20% -5%);
+  }
+  .note-arrow {
+    flex: none;
+    width: 64px;
+    height: 44px;
+  }
+  .note-arrow-down-left,
+  .note-arrow-down-right,
+  .note-arrow-up-left,
+  .note-arrow-up-right {
+    width: 52px;
+    height: 52px;
+  }
+  .note-arrow-down {
+    width: 26px;
+    height: 52px;
+  }
+
+  /* ================================================================ */
+  /* § 0 zoom hero (pass-2 brief §3)                                   */
+  /*                                                                    */
+  /* Default: the static state (reduced motion and no JS). One screen,  */
+  /* the sheet at 12% as texture with the highlight drawn, the headline */
+  /* at final size. html.motion: tall scroll distance and the first     */
+  /* frame of the timeline, so nothing shifts when the script arrives.  */
+  /* ================================================================ */
+  .zoom {
+    --zoom-screen: max(calc(100svh - 3.5rem), 30rem);
+    position: relative;
+    height: var(--zoom-screen);
+  }
+  .zoom-pin {
+    position: sticky;
+    top: 3.5rem;
+    height: var(--zoom-screen);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .zoom-l0 {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.12;
+    -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 85%);
+    mask-image: linear-gradient(to bottom, #000 35%, transparent 85%);
+  }
+  .zoom-l0-cam {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+  }
+  .zoom-l1 {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    transform-origin: 0 0;
+    pointer-events: none;
+    display: none;
+  }
+  .zoom-content {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 auto;
+    display: flex;
+  }
+  .zoom-flood,
+  .zoom-note,
+  .zoom-hint,
+  .zoom-readout {
+    display: none;
+  }
+
+  .motion .zoom {
+    height: calc(var(--zoom-screen) + 220vh);
+  }
+  .motion .zoom-l0 {
+    opacity: 1;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .motion .zoom-h1,
+  .motion .zoom-after {
+    opacity: 0;
+  }
+  .motion .zoom-flood,
+  .motion .zoom-note,
+  .motion .zoom-hint,
+  .motion .zoom-readout {
+    display: block;
+  }
+  @media (min-width: 768px) {
+    .motion .zoom {
+      height: calc(var(--zoom-screen) + 320vh);
+    }
+    .motion .zoom-l1 {
+      display: block;
+      opacity: 0;
+    }
+  }
+
+  /* The mark: undrawn until ~600ms after load, then the stroke draws, then the note writes. */
+  .motion .zoom:not([data-marked]) .zoom-l0 .hl-mark {
+    clip-path: inset(-10% 102% -10% -2%);
+  }
+  .zoom-l0 .hl-mark {
+    transition:
+      clip-path 0.75s cubic-bezier(0.6, 0, 0.3, 1),
+      fill 0.25s ease;
+  }
+  /* "big print" never breaks across lines, so its stroke is one clean box. */
+  .hero-landing {
+    white-space: nowrap;
+  }
+  /* The landing stroke under "big print" belongs to the flood until p = 1. */
+  .motion .zoom:not([data-landed]) .hero-landing .hl-mark {
+    opacity: 0;
+  }
+
+  .zoom-flood {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 4;
+    width: 1px;
+    height: 1px;
+    visibility: hidden;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  .zoom-flood svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: var(--hl);
+    transition: fill 0.25s ease;
+  }
+
+  .zoom-note {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 6;
+    width: max-content;
+    pointer-events: none;
+  }
+  .zoom-note .note-text {
+    display: block;
+    padding-left: 38px;
+    font-size: 36px;
+    /* A halo of paper so the pen reads over the grey. */
+    text-shadow:
+      0 0 3px #fff,
+      0 0 3px #fff,
+      0 0 6px #fff,
+      0 0 10px #fff,
+      0 0 14px #fff;
+    clip-path: inset(-30% 104% -30% -5%);
+    transition: clip-path 0.6s ease 0.8s;
+  }
+  .zoom[data-marked] .zoom-note .note-text {
+    clip-path: inset(-30% -10% -30% -5%);
+  }
+  .zoom-note-arrow {
+    display: block;
+    width: 48px;
+    height: 48px;
+    margin-top: -2px;
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff);
+  }
+  .zoom-note .ink-path {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.45s cubic-bezier(0.55, 0.05, 0.4, 1) 1.35s;
+  }
+  .zoom-note .ink-path + .ink-path {
+    transition-delay: 1.7s;
+  }
+  .zoom[data-marked] .zoom-note .ink-path {
+    stroke-dashoffset: 0;
+  }
+
+  .zoom-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    z-index: 6;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: #fff;
+    border: 1px solid theme("colors.ink.DEFAULT");
+    padding: 0.5rem 0.85rem;
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    pointer-events: none;
+  }
+
+  .zoom-readout {
+    position: absolute;
+    top: 1rem;
+    z-index: 6;
+    background: #fff;
+    border: 1px solid theme("colors.ink.DEFAULT");
+    padding: 0.2rem 0.5rem;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Layer 0: the sheet. Laid out at 12px, shrunk by --s.              */
+  /* ---------------------------------------------------------------- */
+  .sheet {
+    --s: 0.5;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(100% / var(--s));
+    height: calc(var(--zoom-screen) * 1.34 / var(--s));
+    transform: scale(var(--s));
+    transform-origin: 0 0;
+    display: flex;
+    flex-direction: column;
+    /* Top margin clears the zoom readout on phones. */
+    padding: 104px 48px 0;
+    background: #fff;
+    color: theme("colors.ink.DEFAULT");
+    font-family: var(--font-plex-sans), system-ui, sans-serif;
+    font-size: 12px;
+    line-height: 1.32;
+  }
+  @media (min-width: 768px) {
+    .sheet {
+      --s: 0.55;
+      padding: 48px 64px 0;
+    }
+    .sheet-seal {
+      width: 132px;
+      height: 132px;
+    }
+    .sheet-title {
+      font-size: 86px;
+    }
+  }
+  /* Larger screens get a larger s: the text is finite (no repeats), and it must overfill. */
+  @media (min-width: 1024px) {
+    .sheet {
+      --s: 0.6;
+    }
+  }
+  @media (min-width: 1280px) {
+    .sheet {
+      --s: 0.66;
+    }
+  }
+  @media (min-width: 1440px) {
+    .sheet {
+      --s: 0.7;
+    }
+  }
+  @media (min-width: 1680px) {
+    .sheet {
+      --s: 0.78;
+    }
+  }
+  @media (min-width: 1920px) {
+    .sheet {
+      --s: 0.85;
+    }
+  }
+  @media (min-width: 2400px) {
+    .sheet {
+      --s: 0.95;
+    }
+  }
+
+  .sheet-head {
+    flex: none;
+    padding-bottom: 18px;
+    border-bottom: 3px double theme("colors.ink.DEFAULT");
+  }
+  .sheet-kicker {
+    font-family: var(--font-plex-mono), monospace;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .sheet-seal {
+    width: 96px;
+    height: 96px;
+    flex: none;
+  }
+  .sheet-title {
+    font-family: var(--font-besley), Georgia, serif;
+    font-size: 60px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .sheet-code {
+    flex: none;
+    text-align: right;
+    font-family: var(--font-plex-mono), monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .sheet-fields {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: 18px;
+    border: 1px solid theme("colors.ink.DEFAULT");
+  }
+  .sheet-field {
+    height: 58px;
+    padding: 6px 8px;
+    border-left: 1px solid theme("colors.ink.DEFAULT");
+    font-family: var(--font-plex-mono), monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .sheet-field:first-child {
+    border-left: 0;
+  }
+
+  /*
+   * column-width picks how many whole columns fit the content box; the box
+   * has a fixed height, so the text that doesn't fit would flow into extra
+   * columns off the right edge. Clip them: only whole columns show, the
+   * margins stay equal, and the sheet bleeds off the bottom, never the sides
+   * (pass-3 brief A3).
+   */
+  .sheet-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    margin-top: 20px;
+    column-width: 44ch;
+    column-gap: 3ch;
+    column-fill: auto;
+    column-rule: 1px solid rgba(16, 18, 20, 0.3);
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+  .sheet-body p {
+    margin: 0 0 0.45em;
+  }
+  .sheet-runin {
+    font-family: var(--font-plex-mono), monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .sheet-notice {
+    display: none;
+    border: 1.5px solid theme("colors.ink.DEFAULT");
+    padding: 0.45em 0.6em 0.5em;
+    break-inside: avoid;
+  }
+  @media (max-width: 767.98px) {
+    .sheet-notice.slot-phone {
+      display: block;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1279.98px) {
+    .sheet-notice.slot-tablet {
+      display: block;
+    }
+  }
+  @media (min-width: 1280px) and (max-width: 1439.98px) {
+    .sheet-notice.slot-desktop {
+      display: block;
+    }
+  }
+  @media (min-width: 1440px) and (max-width: 1679.98px) {
+    .sheet-notice.slot-large {
+      display: block;
+    }
+  }
+  @media (min-width: 1680px) {
+    .sheet-notice.slot-wide {
+      display: block;
+    }
+  }
+  /* Atomic, so justification never stretches its spaces: its box is the same shape in every layer. */
+  .hero-target {
+    display: inline-block;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Layer 1: the wall of 44px text around the sentence.               */
+  /* ---------------------------------------------------------------- */
+  .wall {
+    width: 110em;
+    font-family: var(--font-plex-sans), system-ui, sans-serif;
+    font-size: 44px;
+    line-height: 1.22;
+    color: theme("colors.ink.DEFAULT");
+    background: #fff;
+  }
+  .wall-row {
+    display: flex;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .wall-row > span {
+    flex: none;
+  }
+  .wall-left,
+  .wall-right {
+    display: flex;
+    flex: 1 1 0 !important;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .wall-left {
+    justify-content: flex-end;
+  }
+  .wall-right {
+    justify-content: flex-start;
+  }
+  .wall-mid {
+    flex: none;
+  }
+  .wall .hero-target {
+    font-weight: 500;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Triplicate sheets: perforation and torn edge (pass-2 brief §5).   */
+  /* ---------------------------------------------------------------- */
+  .torn-holes {
+    height: 6px;
+    background-image: radial-gradient(circle, rgba(16, 18, 20, 0.55) 1.6px, transparent 2px);
+    background-size: 12px 6px;
+    background-repeat: repeat-x;
+  }
+  /* --lift (0–1) is set while the tear lifts (PeelSheets): the shadow drops further and darkens. */
+  .torn-shadow {
+    z-index: 1;
+    filter: drop-shadow(
+      0 calc(3px + var(--lift, 0) * 5px) calc(2px + var(--lift, 0) * 4px) rgba(16, 18, 20, calc(0.2 + var(--lift, 0) * 0.14))
+    );
+    pointer-events: none;
+  }
+  .torn-scallops {
+    background: var(--paper);
+    -webkit-mask: radial-gradient(circle at 8px 0, #000 7.6px, transparent 8.1px) 0 0 / 16px 12px repeat-x;
+    mask: radial-gradient(circle at 8px 0, #000 7.6px, transparent 8.1px) 0 0 / 16px 12px repeat-x;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* § 1 schedule of carriers (pass-3 brief B2)                        */
+  /* ---------------------------------------------------------------- */
+  .carrier-run {
+    font-family: var(--font-plex-mono), ui-monospace, monospace;
+    font-variant-caps: small-caps;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 2;
+    text-align: justify;
+    text-align-last: left;
+    hyphens: none;
+  }
+  @media (min-width: 768px) {
+    .carrier-run {
+      font-size: 19px;
+    }
+  }
+  /* Atomic, so justification only opens the gaps between names, never inside one. */
+  .carrier-run li {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .carrier-run li:not(:last-child)::after {
+    content: "\00a0\00a0·";
+  }
+  /* Plain text in Legalese: this stroke leaves with the pen, it doesn't drain to grey. */
+  html[data-register="legal"] .hl-plain-only .hl-mark {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* § 2 groups                                                        */
+  /* ---------------------------------------------------------------- */
+  .cov-group-caret {
+    transition: transform 0.2s ease;
+  }
+  .cov-group[open] .cov-group-caret {
+    transform: rotate(90deg);
+  }
+  .cov-group[open] .cov-group-count {
+    display: none;
+  }
+  .cov-group summary:hover .big-print {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* § 2 rows and slip                                                 */
+  /* ---------------------------------------------------------------- */
+  .row-hl .hl-mark {
+    clip-path: inset(-10% 102% -10% -2%);
+  }
+  .cov-row[data-ticked] .row-hl .hl-mark {
+    clip-path: inset(-10% -2% -10% -2%);
+  }
+  .row-tick {
+    width: 30px;
+    height: 23px;
+  }
+  .row-tick .ink-path {
+    stroke-dashoffset: 1;
+    transition-delay: 0.25s !important;
+  }
+  .cov-row[data-ticked] .row-tick .ink-path {
+    stroke-dashoffset: 0;
+  }
+  .cov-slip {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+  .cov-slip[data-show] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s ease,
+      visibility 0s;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* § 3 redaction bars                                                */
+  /* ---------------------------------------------------------------- */
+  .redact {
+    background-image: linear-gradient(#101214, #101214);
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: 0% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    /* Where the bar was: a thin outline, always (and all reduced-motion visitors ever see). */
+    box-shadow: inset 0 0 0 1px rgba(16, 18, 20, 0.35);
+    padding: 0 0.15em;
+    transition: background-size 0.7s cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  .motion .excl:not([data-lifted]) .redact {
+    background-size: 100% 100%;
+  }
+
+  /* The stamp lands when the last bar lifts (pass-3 brief B4): 1.4× to 1×, a 2° overshoot, 220ms. */
+  .stamp-land {
+    display: inline-block;
+  }
+  .motion #exclusions:not([data-all-lifted]) .stamp-land {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+  .motion #exclusions[data-all-lifted] .stamp-land {
+    /* Waits for the last bar's 0.7s lift to finish, then lands. */
+    animation: stamp-land 220ms cubic-bezier(0.3, 0, 0.4, 1) 0.6s both;
+  }
+  @keyframes stamp-land {
+    0% {
+      opacity: 0;
+      transform: scale(1.4) rotate(3deg);
+    }
+    35% {
+      opacity: 1;
+    }
+    70% {
+      transform: scale(1) rotate(-2deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0);
+    }
+  }
+
+  /* Field values write in once, left to right, when their box comes into view (pass-3 brief B4). */
+  .field-value {
+    clip-path: inset(-12px -12px -12px -12px);
+    transition: clip-path 300ms cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  .motion .field-value[data-draw]:not([data-drawn]):not(:has(.placeholder)) {
+    clip-path: inset(-12px calc(100% + 12px) -12px -12px);
+  }
+  .field-value:has(.placeholder) {
+    clip-path: none;
+    transition: none;
+  }
+  .excl:not([data-lifted]) {
+    cursor: pointer;
+  }
+
+  /* Arrows need a margin to point across; on phones the note sits inline without one. */
+  @media (max-width: 1023.98px) {
+    .note-arrow {
+      display: none;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* SIGN HERE tabs (pass-2 brief §3.4)                               */
+  /* Hidden for the whole hero; slide in from the right when it lands. */
+  /* ---------------------------------------------------------------- */
+  /* --i is the tab's index: a fixed 60ms apart, transform only, so the stagger is even. */
+  .sign-tab {
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 60ms),
+      visibility 0s linear calc(var(--i, 0) * 60ms);
+  }
+  html.motion:not([data-hero-landed]) .sign-tab {
+    transform: translateX(115%);
+    visibility: hidden;
+    transition:
+      transform 0.22s ease-in,
+      visibility 0s linear 0.22s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pen-tick path,
+  .field-value {
+    transition: none;
+  }
+}
+
+@layer utilities {
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    @apply sr-only;
+  }
+}
