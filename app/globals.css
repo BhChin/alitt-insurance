@@ -17,16 +17,30 @@
   html[data-register="legal"] {
     --hl: #d9d9d9;
   }
+  /* The concept-preview strip's height: 0 unless the build is marked a preview (layout.tsx). */
+  :root {
+    --strip: 0px;
+  }
+  html[data-preview] {
+    --strip: 22px;
+  }
+  /* Narrow phones: the strip's one sentence takes two lines. */
+  @media (max-width: 439.98px) {
+    html[data-preview] {
+      --strip: 36px;
+    }
+  }
 
   html {
     background: #101214; /* colophon ink shows on overscroll at the bottom */
     color: theme("colors.ink.DEFAULT");
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 4.5rem; /* clear the sticky form header */
+    scroll-padding-top: calc(4.5rem + var(--strip)); /* clear the preview strip and the sticky form header */
   }
 
   body {
     @apply bg-paper-original font-sans text-body text-ink;
+    padding-top: var(--strip);
     font-kerning: normal;
     text-rendering: optimizeLegibility;
   }
@@ -50,6 +64,33 @@
 }
 
 @layer components {
+  /* The concept-preview strip: fixed over everything, mono 11px, ink on highlighter. */
+  .preview-strip {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 70;
+    height: var(--strip);
+    line-height: var(--strip);
+    overflow: hidden;
+    padding: 0 0.75rem;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: theme("colors.ink.DEFAULT");
+    background: theme("colors.highlighter");
+  }
+  @media (max-width: 439.98px) {
+    .preview-strip {
+      display: grid;
+      place-items: center;
+      line-height: 1.3;
+      white-space: normal;
+      text-wrap: balance;
+    }
+  }
+
   /* Form furniture: field labels, clause numbers, form codes. */
   .furniture {
     @apply font-mono text-furniture font-medium uppercase;
@@ -276,13 +317,13 @@
   /* frame of the timeline, so nothing shifts when the script arrives.  */
   /* ================================================================ */
   .zoom {
-    --zoom-screen: max(calc(100svh - 3.5rem), 30rem);
+    --zoom-screen: max(calc(100svh - 3.5rem - var(--strip)), 30rem);
     position: relative;
     height: var(--zoom-screen);
   }
   .zoom-pin {
     position: sticky;
-    top: 3.5rem;
+    top: calc(3.5rem + var(--strip));
     height: var(--zoom-screen);
     overflow: hidden;
     display: flex;
@@ -591,14 +632,23 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow: hidden;
+    /* Belt and braces: the clip holds whatever an engine does with overflow columns. */
+    clip-path: inset(0);
+    contain: paint;
     margin-top: 20px;
-    column-width: 44ch;
+    /* Two columns down to the narrowest phones (375px); from 768px up, 44ch columns. */
+    column-width: 40ch;
     column-gap: 3ch;
     column-fill: auto;
     column-rule: 1px solid rgba(16, 18, 20, 0.3);
     text-align: justify;
     hyphens: auto;
     -webkit-hyphens: auto;
+  }
+  @media (min-width: 768px) {
+    .sheet-body {
+      column-width: 44ch;
+    }
   }
   .sheet-body p {
     margin: 0 0 0.45em;
@@ -714,14 +764,16 @@
   /* § 1 schedule of carriers (pass-3 brief B2)                        */
   /* ---------------------------------------------------------------- */
   .carrier-run {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.9em;
+    row-gap: 0;
     font-family: var(--font-plex-mono), ui-monospace, monospace;
     font-variant-caps: small-caps;
     font-size: 17px;
     font-weight: 500;
     letter-spacing: 0.04em;
     line-height: 2;
-    text-align: justify;
-    text-align-last: left;
     hyphens: none;
   }
   @media (min-width: 768px) {
@@ -729,9 +781,8 @@
       font-size: 19px;
     }
   }
-  /* Atomic, so justification only opens the gaps between names, never inside one. */
+  /* One name per item, never broken inside; the dot rides with the name it follows. */
   .carrier-run li {
-    display: inline-block;
     white-space: nowrap;
   }
   .carrier-run li:not(:last-child)::after {

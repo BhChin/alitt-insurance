@@ -9,6 +9,13 @@ export const shell = "mx-auto w-full max-w-page pl-5 pr-12 sm:pl-8 sm:pr-14 lg:p
 /** Right offset matching the shell's gutter, for absolutely placed furniture. */
 export const gutterRight = "right-12 sm:right-14 tabs:right-44";
 
+/**
+ * Digit strings a visitor might copy (licence numbers, phones, fax): Plex Sans
+ * with tabular figures, never the mono face, whose slashed zero reads as an 8
+ * (pass-4 brief §4).
+ */
+export const digits = "font-sans tabular-nums tracking-[0.02em]";
+
 /** Clause layout: mono clause number in a left gutter on desktop. */
 export const clauseGrid = "lg:grid lg:grid-cols-[7.5rem_minmax(0,1fr)] lg:gap-x-10";
 

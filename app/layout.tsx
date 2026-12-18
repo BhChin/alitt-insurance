@@ -57,7 +57,17 @@ const hand = localFont({
 export const metadata: Metadata = {
   title: copy.meta.title,
   description: copy.meta.description,
+  /* A concept preview the agency has not approved: kept out of search indexes (public/robots.txt agrees). */
+  robots: { index: false, follow: false },
 };
+
+/**
+ * NEXT_PUBLIC_PREVIEW=1 marks the build as a concept preview: a fixed strip
+ * at the top of every page says so, and the header and hero pin make room
+ * for it (CSS: --strip in globals.css). Unset it at launch.
+ */
+const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
+const PREVIEW_TEXT = "Concept preview · Not the live Alitt Insurance website";
 
 export const viewport: Viewport = {
   themeColor: "#FFFFFF",
@@ -72,11 +82,16 @@ const MOTION_SCRIPT = `(function(){var d=document.documentElement,m=matchMedia("
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-register="plain" suppressHydrationWarning className={`${besley.variable} ${besleyItalic.variable} ${plexSans.variable} ${plexMono.variable} ${hand.variable}`}>
+    <html lang="en" data-register="plain" data-preview={PREVIEW ? "" : undefined} suppressHydrationWarning className={`${besley.variable} ${besleyItalic.variable} ${plexSans.variable} ${plexMono.variable} ${hand.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
       </head>
       <body>
+        {PREVIEW ? (
+          <div role="note" className="preview-strip furniture">
+            {PREVIEW_TEXT}
+          </div>
+        ) : null}
         <FurnitureDefs />
         <DrawObserver />
         <SmoothScroll />

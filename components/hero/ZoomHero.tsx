@@ -320,8 +320,9 @@ export function ZoomHero({ sheet, wall, children }: { sheet: ReactNode; wall: Re
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: section,
-          // Starts at scroll 0: the section's top sits just under the sticky form header.
-          start: () => `top ${document.querySelector("header")?.offsetHeight ?? 56}px`,
+          // Starts at scroll 0: the section's top sits just under the sticky form header
+          // (which itself sits under the preview strip, when there is one).
+          start: () => `top ${document.querySelector("header")?.getBoundingClientRect().bottom ?? 56}px`,
           end: "bottom bottom",
           scrub: 0.5,
           invalidateOnRefresh: true,

@@ -26,8 +26,6 @@ export const facts = {
   agencyName: "Alitt Insurance",
   agencyType: "an independent insurance agency",
   founded: "1986",
-  /** The count of carriers on the agency's own Carriers page; the names are in `carriers` below. */
-  carrierCount: "30",
   statesLicensed: PLACEHOLDER("STATES LICENSED"),
   /** From the facts file. */
   serviceArea: "Serving Southern California since 1986.",
@@ -237,10 +235,11 @@ export const copy = {
       },
     ],
     /**
-     * Collapsed groups under the five main rows (pass-3 brief B1). The brief
-     * points to lists in ALITT_FACTS.md, but the facts file has none yet: it
-     * says the lines of coverage are unpublished. Each group holds one
-     * placeholder row until the agency supplies its list.
+     * Collapsed groups under the five main rows (pass-3 brief B1; lists from
+     * pass-4 brief §2, as published on the agency's current site). Each
+     * description, like the five above, says what that KIND of insurance is
+     * generally for: no limits, prices, eligibility, or claims about Alitt's
+     * own policies. The count on each closed group is computed from `lines`.
      */
     groups: [
       {
@@ -248,9 +247,118 @@ export const copy = {
         name: { legal: "Further personal lines", plain: "More personal lines" },
         lines: [
           {
-            id: "more-personal-tbc",
-            name: { legal: PLACEHOLDER("MORE PERSONAL LINES: AGENCY'S LIST"), plain: PLACEHOLDER("MORE PERSONAL LINES: AGENCY'S LIST") },
-            detail: { legal: PLACEHOLDER("ONE FORMAL SENTENCE PER LINE"), plain: PLACEHOLDER("ONE PLAIN SENTENCE PER LINE") },
+            id: "earthquake",
+            name: { legal: "Earthquake", plain: "Earthquake" },
+            detail: {
+              legal:
+                "Earthquake insurance generally insures a dwelling and its contents against loss caused by earth movement, a peril homeowners policies generally exclude.",
+              plain: "Earthquake insurance is generally for damage to your home and belongings from an earthquake, which home insurance generally leaves out.",
+            },
+          },
+          {
+            id: "flood",
+            name: { legal: "Flood", plain: "Flood" },
+            detail: {
+              legal:
+                "Flood insurance generally insures a building and its contents against loss caused by flooding, a peril homeowners policies generally exclude.",
+              plain: "Flood insurance is generally for damage from rising water, which home insurance generally doesn't cover.",
+            },
+          },
+          {
+            id: "personal-umbrella",
+            name: { legal: "Personal umbrella", plain: "Personal Umbrella" },
+            detail: {
+              legal:
+                "Personal umbrella insurance generally provides liability limits in excess of those carried under the insured's underlying automobile and homeowners policies.",
+              plain: "Umbrella insurance generally adds extra liability protection on top of what your auto and home policies already carry.",
+            },
+          },
+          {
+            id: "personal-liability",
+            name: { legal: "Personal liability", plain: "Personal Liability" },
+            detail: {
+              legal:
+                "Personal liability insurance generally responds to claims for bodily injury or property damage for which the insured is held legally responsible.",
+              plain: "Personal liability insurance is generally for claims that you're responsible for someone's injury or for damage to their property.",
+            },
+          },
+          {
+            id: "motorcycle",
+            name: { legal: "Motorcycle", plain: "Motorcycle" },
+            detail: {
+              legal:
+                "Motorcycle insurance generally responds to liability arising from the use of a motorcycle and, where selected, to physical damage to the motorcycle itself.",
+              plain: "Motorcycle insurance is generally for damage or injuries you cause on your bike and, if you choose, damage to the bike itself.",
+            },
+          },
+          {
+            id: "boat",
+            name: { legal: "Watercraft", plain: "Boat" },
+            detail: {
+              legal: "Watercraft insurance generally insures a boat, its equipment, and the owner's liability arising from its operation.",
+              plain: "Boat insurance is generally for the boat, the gear on it, and your liability while it's on the water.",
+            },
+          },
+          {
+            id: "rv",
+            name: { legal: "Recreational vehicle", plain: "Recreational Vehicle (RV)" },
+            detail: {
+              legal:
+                "Recreational vehicle insurance generally responds to liability arising from the use of a motorhome or travel trailer and, where selected, to physical damage to the vehicle.",
+              plain: "RV insurance is generally for a motorhome or travel trailer: damage or injuries you cause with it and, if you choose, the vehicle itself.",
+            },
+          },
+          {
+            id: "powersports",
+            name: { legal: "Personal watercraft, snowmobile and all-terrain vehicle", plain: "Jetski, Snowmobile and ATV" },
+            detail: {
+              legal:
+                "Powersports insurance generally insures a personal watercraft, snowmobile or all-terrain vehicle against physical damage, together with the owner's liability arising from its use.",
+              plain: "This kind of insurance is generally for a jetski, snowmobile or ATV: the machine itself, and your liability while you ride it.",
+            },
+          },
+          {
+            id: "mobile-home",
+            name: { legal: "Mobile home", plain: "Mobile Home" },
+            detail: {
+              legal: "Mobile home insurance generally insures a manufactured or mobile home, the personal property within it, and the owner's personal liability.",
+              plain: "Mobile home insurance is generally for a manufactured or mobile home, the things in it, and your liability.",
+            },
+          },
+          {
+            id: "short-term-rental",
+            name: { legal: "Vacation and short-term rental", plain: "Vacation and Short-Term Rentals" },
+            detail: {
+              legal:
+                "Short-term rental insurance generally insures a dwelling let to guests for short periods, together with the owner's liability arising from that use.",
+              plain: "Short-term rental insurance is generally for a home you rent to guests by the night or the week, and your liability as its host.",
+            },
+          },
+          {
+            id: "flip-homes",
+            name: { legal: "Dwelling under renovation for resale", plain: "Flip Homes" },
+            detail: {
+              legal:
+                "Insurance for a dwelling under renovation for resale generally insures the building during the period of the work, including while it stands unoccupied.",
+              plain: "Flip insurance is generally for a house you're fixing up to sell, including the time it sits empty while the work is done.",
+            },
+          },
+          {
+            id: "vacant-properties",
+            name: { legal: "Vacant property", plain: "Vacant Properties" },
+            detail: {
+              legal:
+                "Vacant property insurance generally insures a building that stands unoccupied for an extended period, which a standard policy generally ceases to cover.",
+              plain: "Vacant property insurance is generally for a building nobody is living or working in, which a standard policy generally stops covering after a while.",
+            },
+          },
+          {
+            id: "vacant-land",
+            name: { legal: "Vacant land", plain: "Vacant Land" },
+            detail: {
+              legal: "Vacant land insurance generally responds to the owner's liability for injury occurring on land with no structure upon it.",
+              plain: "Vacant land insurance is generally for your liability if someone is hurt on land you own that has nothing built on it.",
+            },
           },
         ],
       },
@@ -259,9 +367,63 @@ export const copy = {
         name: { legal: "Commercial lines", plain: "Commercial" },
         lines: [
           {
-            id: "commercial-tbc",
-            name: { legal: PLACEHOLDER("COMMERCIAL LINES: AGENCY'S LIST"), plain: PLACEHOLDER("COMMERCIAL LINES: AGENCY'S LIST") },
-            detail: { legal: PLACEHOLDER("ONE FORMAL SENTENCE PER LINE"), plain: PLACEHOLDER("ONE PLAIN SENTENCE PER LINE") },
+            id: "business-owners",
+            name: { legal: "Business owners", plain: "Business Owners" },
+            detail: {
+              legal: "A business owners policy generally combines commercial property and general liability coverage for a small or medium-sized business.",
+              plain: "A business owners policy generally bundles property and liability insurance for a small or medium-sized business.",
+            },
+          },
+          {
+            id: "workers-compensation",
+            name: { legal: "Workers compensation", plain: "Workers Compensation" },
+            detail: {
+              legal:
+                "Workers compensation insurance generally provides medical and wage benefits to employees injured in the course of their employment, as state law requires.",
+              plain: "Workers comp is generally for employees hurt on the job: their medical care and lost wages, as state law requires.",
+            },
+          },
+          {
+            id: "general-liability",
+            name: { legal: "Commercial general liability", plain: "General Liability" },
+            detail: {
+              legal:
+                "Commercial general liability insurance generally responds to claims against a business for bodily injury or property damage arising from its operations.",
+              plain: "General liability insurance is generally for claims that your business injured someone or damaged their property.",
+            },
+          },
+          {
+            id: "commercial-auto",
+            name: { legal: "Commercial automobile", plain: "Commercial Auto" },
+            detail: {
+              legal:
+                "Commercial automobile insurance generally responds to liability arising from vehicles used in a business and, where selected, to physical damage to those vehicles.",
+              plain: "Commercial auto insurance is generally for vehicles used for work: damage or injuries caused with them and, if you choose, the vehicles themselves.",
+            },
+          },
+          {
+            id: "commercial-umbrella",
+            name: { legal: "Commercial liability umbrella", plain: "Commercial Liability Umbrella" },
+            detail: {
+              legal: "A commercial liability umbrella generally provides liability limits in excess of those carried under a business's underlying liability policies.",
+              plain: "A commercial umbrella generally adds extra liability protection on top of your business's other liability policies.",
+            },
+          },
+          {
+            id: "venue",
+            name: { legal: "Venue", plain: "Venue" },
+            detail: {
+              legal: "Venue insurance generally responds to the liability of the owner or operator of premises hired out for gatherings.",
+              plain: "Venue insurance is generally for the owner or operator of a space that's rented out for gatherings.",
+            },
+          },
+          {
+            id: "event",
+            name: { legal: "Special event", plain: "Event (tent sales, fairs, kiosks)" },
+            detail: {
+              legal: "Special event insurance generally responds to liability arising from a short-term event, such as a tent sale, a fair or a kiosk.",
+              plain: "Event insurance is generally for liability at a short-term event, like a tent sale, a fair or a kiosk.",
+            },
           },
         ],
       },
@@ -270,9 +432,28 @@ export const copy = {
         name: { legal: "Medical and life lines", plain: "Medical and life" },
         lines: [
           {
-            id: "medical-life-tbc",
-            name: { legal: PLACEHOLDER("MEDICAL AND LIFE LINES: AGENCY'S LIST"), plain: PLACEHOLDER("MEDICAL AND LIFE LINES: AGENCY'S LIST") },
-            detail: { legal: PLACEHOLDER("ONE FORMAL SENTENCE PER LINE"), plain: PLACEHOLDER("ONE PLAIN SENTENCE PER LINE") },
+            id: "health",
+            name: { legal: "Health", plain: "Health" },
+            detail: {
+              legal: "Health insurance generally pays for medical care received by the insured, subject to the terms of the plan.",
+              plain: "Health insurance is generally for your medical care, under the terms of the plan.",
+            },
+          },
+          {
+            id: "group-health",
+            name: { legal: "Group health", plain: "Group Health" },
+            detail: {
+              legal: "Group health insurance generally provides medical coverage to the employees of a business under a single plan held by the employer.",
+              plain: "Group health insurance is generally for a business's employees, under one plan the employer holds.",
+            },
+          },
+          {
+            id: "life",
+            name: { legal: "Life", plain: "Life" },
+            detail: {
+              legal: "Life insurance generally pays a stated sum to the named beneficiary upon the death of the insured.",
+              plain: "Life insurance generally pays the people you name a set amount when you die.",
+            },
           },
         ],
       },
@@ -455,6 +636,11 @@ export const copy = {
       plain: "Type your name in field 1 and it signs here.",
     },
     submit: { legal: "Execute and deliver", plain: "Sign and send" },
+    /** Shown in place of sending while the form has no agreed destination. Nothing leaves the page. */
+    previewNotice: {
+      legal: "This is a preview. The form is not connected yet.",
+      plain: "This is a preview. The form is not connected yet.",
+    },
   },
 
   colophon: {

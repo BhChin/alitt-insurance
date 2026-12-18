@@ -256,3 +256,77 @@ export async function checkPhoneTargets(page) {
   }
   return fails;
 }
+
+/**
+ * Pass-4 §3: at p = 0 the rightmost visible column of the hero sheet ends
+ * inside the viewport minus the page margin (the sheet's own side padding),
+ * so only whole columns show. Run in a browser with real scrollbars, so the
+ * viewport is what a visitor's is.
+ */
+export function checkSheetEdge(page) {
+  return page.evaluate(() => {
+    const fails = [];
+    const vw = document.documentElement.clientWidth;
+    const sheet = document.querySelector(".zoom-l0 .sheet").getBoundingClientRect();
+    const body = document.querySelector(".zoom-l0 .sheet-body");
+    const b = body.getBoundingClientRect();
+    const margin = b.left - sheet.left;
+    let maxR = -Infinity;
+    const cols = new Set();
+    for (const p of body.querySelectorAll("p")) {
+      for (const r of p.getClientRects()) {
+        if (r.width < 1 || r.left >= b.right - 1 || r.top >= b.bottom) continue;
+        maxR = Math.max(maxR, r.right);
+        cols.add(Math.round(r.left));
+      }
+    }
+    const limit = vw - margin;
+    if (maxR > limit + 0.5) fails.push(`rightmost column ends at ${maxR.toFixed(1)}, past the viewport minus the page margin (${vw} − ${margin.toFixed(1)} = ${limit.toFixed(1)})`);
+    if (document.documentElement.scrollWidth > vw) fails.push(`horizontal overflow: scrollWidth ${document.documentElement.scrollWidth} > ${vw}`);
+    return { fails, columns: cols.size, right: maxR.toFixed(1), limit: limit.toFixed(1), scrollbar: window.innerWidth - vw };
+  });
+}
+
+/** Pass-4 §6: the three § 2 groups open and close, and show their rows when open. */
+export async function checkGroups(page) {
+  const fails = [];
+  const n = await page.evaluate(() => document.querySelectorAll("details.cov-group").length);
+  if (n !== 3) fails.push(`${n} coverage groups, not 3`);
+  for (let i = 0; i < n; i++) {
+    const summary = page.locator("details.cov-group summary").nth(i);
+    await summary.scrollIntoViewIfNeeded();
+    await summary.click();
+    await page.waitForTimeout(250);
+    const open = await page.evaluate((i) => {
+      const d = document.querySelectorAll("details.cov-group")[i];
+      const rows = Array.from(d.querySelectorAll("tr.cov-row")).filter((r) => r.getClientRects().length);
+      const count = d.querySelector(".cov-group-count");
+      return { open: d.open, rows: rows.length, expected: d.querySelectorAll("tr.cov-row").length, countHidden: !count || getComputedStyle(count).display === "none" };
+    }, i);
+    if (!open.open) fails.push(`group ${i + 1} did not open`);
+    if (open.rows !== open.expected || open.rows === 0) fails.push(`group ${i + 1} open shows ${open.rows} of ${open.expected} rows`);
+    await summary.click();
+    await page.waitForTimeout(250);
+    const closed = await page.evaluate((i) => document.querySelectorAll("details.cov-group")[i].open, i);
+    if (closed) fails.push(`group ${i + 1} did not close`);
+  }
+  return fails;
+}
+
+/** Pass-4 §1/§6: the preview strip, when present, is on top and the SIGN HERE tab stays clear of it. */
+export function checkStrip(page) {
+  return page.evaluate(() => {
+    const fails = [];
+    const strip = document.querySelector(".preview-strip");
+    if (!strip) return { present: false, fails };
+    const r = strip.getBoundingClientRect();
+    if (r.top !== 0 || r.height < 18) fails.push(`strip at top ${r.top}, height ${r.height}`);
+    const hit = document.elementFromPoint(window.innerWidth / 2, r.height / 2);
+    if (!hit || !strip.contains(hit)) fails.push(`strip covered at its centre by ${hit ? hit.tagName.toLowerCase() : "nothing"}`);
+    const header = document.querySelector("header")?.getBoundingClientRect();
+    if (header && header.top < r.bottom - 0.5) fails.push(`header (top ${header.top}) sits under the strip (bottom ${r.bottom})`);
+    const tab = document.querySelector("summary.sign-tab")?.getBoundingClientRect();
+    if (tab && tab.getClientRects && tab.top < r.bottom) fails.push("the SIGN HERE tab reaches into the strip");
+    return { present: true, fails };
+  });
+}

@@ -1,7 +1,7 @@
 import { copy, facts, formCode, offices, telHref } from "@/content/site";
 import { Copy } from "@/components/copy/Copy";
 import { Text } from "@/components/copy/Text";
-import { shell } from "@/lib/layout";
+import { digits, shell } from "@/lib/layout";
 
 const link = "text-paper-original underline decoration-1 underline-offset-[0.18em] hover:no-underline";
 
@@ -36,7 +36,7 @@ export function Colophon() {
                 <br />
                 {o.city}
                 <br />
-                <a href={telHref(o.phone)} className={`${link} mt-1 inline-block`}>
+                <a href={telHref(o.phone)} className={`${link} ${digits} mt-1 inline-block`}>
                   {o.phone}
                 </a>{" "}
                 <span className="text-paper-original/80">({o.agent})</span>
@@ -47,7 +47,7 @@ export function Colophon() {
             <dt className="furniture">
               <Copy k="colophon.fax" />
             </dt>
-            <dd className="mt-1.5 text-[15px]">{facts.fax}</dd>
+            <dd className={`mt-1.5 text-[15px] ${digits}`}>{facts.fax}</dd>
             <dt className="furniture mt-5">
               <Copy k="colophon.hours" />
             </dt>
@@ -64,7 +64,7 @@ export function Colophon() {
                 {people.map((p) => (
                   <li key={p.id}>
                     {p.name}, <Copy value={copy.parties.fields.licence} />{" "}
-                    <span className="font-mono tracking-[0.04em]" data-licence-footer={p.id}>
+                    <span className={digits} data-licence-footer={p.id}>
                       {p.licence}
                     </span>
                   </li>

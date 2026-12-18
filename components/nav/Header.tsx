@@ -9,11 +9,11 @@ export function Header() {
     <>
       <a
         href="#main"
-        className="furniture sr-only-focusable fixed left-3 top-3 z-[60] bg-ink px-4 py-3 text-paper-original"
+        className="furniture sr-only-focusable fixed left-3 top-[calc(var(--strip)+0.75rem)] z-[60] bg-ink px-4 py-3 text-paper-original"
       >
         <Copy k="header.skip" />
       </a>
-      <header className="sticky top-0 z-50 border-b border-ink bg-paper-original">
+      <header className="sticky top-[var(--strip)] z-50 border-b border-ink bg-paper-original">
         <div className="mx-auto flex h-14 w-full max-w-page items-center justify-between gap-4 px-5 sm:px-8 lg:pl-12 tabs:pr-44">
           <a
             href="#declarations"

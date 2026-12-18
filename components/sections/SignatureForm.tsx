@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { allCoverageLines, copy, facts, notes } from "@/content/site";
+import { Fragment, useEffect, useState, type FormEvent } from "react";
+import { copy, facts, notes } from "@/content/site";
 import { MarginNote } from "@/components/annotate/Marks";
 import { Copy } from "@/components/copy/Copy";
 import { Text } from "@/components/copy/Text";
@@ -16,21 +16,35 @@ const input =
   "w-full bg-transparent font-sans text-[19px] leading-snug text-ink placeholder:text-ink/50 focus:outline-none";
 
 /**
- * § 6 contact form, styled as the signature block. Plain HTML form that posts
- * without JavaScript; with JS, the § 2 ticks show here and the typed name
- * appears on the signature line (the pen write-on arrives in build step 6).
+ * § 6 contact form, styled as the signature block. The § 2 ticks show here,
+ * grouped as they are in § 2, and the typed name appears on the signature line.
+ *
+ * Not connected (pass-4 brief §1.3): the agency has not said where requests
+ * should go (facts.formDelivery). Until it has, "Sign and send" shows an
+ * inline notice and nothing leaves the page: the form has no action, submit
+ * is intercepted, and the button is disabled until scripts run so a no-JS
+ * visitor cannot post it anywhere either.
  */
 export function SignatureForm() {
   const { ticked } = useCoverage();
   const [name, setName] = useState("");
   const [hydrated, setHydrated] = useState(false);
+  const [notice, setNotice] = useState(false);
   useEffect(() => setHydrated(true), []);
 
-  const lines = allCoverageLines.filter((l) => ticked.has(l.id));
+  const c = copy.coverages;
+  const main = c.lines.filter((l) => ticked.has(l.id));
+  const groups = c.groups.map((g) => ({ ...g, on: g.lines.filter((l) => ticked.has(l.id)) })).filter((g) => g.on.length > 0);
+  const any = main.length + groups.length > 0;
   const s = copy.signatures;
 
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setNotice(true);
+  };
+
   return (
-    <form id={QUOTE_FORM_ID} method="post" action="/api/quote" className="grid gap-3">
+    <form id={QUOTE_FORM_ID} method="post" onSubmit={onSubmit} className="grid gap-3">
       <FieldBox reveal={false} className={box} htmlFor="sig-name" label={<Copy value={s.fields.name} />}>
         <input
           id="sig-name"
@@ -54,17 +68,16 @@ export function SignatureForm() {
 
       <FieldBox reveal={false} className={box} label={<Copy value={s.fields.coverages} />}>
         {hydrated ? (
-          lines.length > 0 ? (
-            <ul className="flex flex-wrap gap-x-6 gap-y-1">
-              {lines.map((l) => (
-                <li key={l.id} className="flex items-baseline gap-2">
-                  <span aria-hidden="true" className="font-medium text-pen">
-                    ✕
-                  </span>
-                  <Copy value={l.name} />
-                </li>
+          any ? (
+            <div className="grid gap-3">
+              {main.length > 0 ? <TickedList lines={main} /> : null}
+              {groups.map((g) => (
+                <div key={g.id}>
+                  <Copy as="p" value={g.name} className="furniture mb-1" />
+                  <TickedList lines={g.on} />
+                </div>
               ))}
-            </ul>
+            </div>
           ) : (
             <Copy as="p" value={s.coveragesNone} />
           )
@@ -97,13 +110,23 @@ export function SignatureForm() {
             <Copy value={s.signatureHint} className="text-[14px]" />
           </p>
         </div>
-        <button
-          type="submit"
-          className="furniture inline-flex items-center justify-center gap-3 border border-ink bg-ink px-7 py-4 text-[12.5px] text-paper-original hover:bg-paper-original hover:text-ink"
-        >
-          <Copy value={s.submit} />
-          <span aria-hidden="true">→</span>
-        </button>
+        <div className="grid justify-items-start gap-3 md:justify-items-end">
+          <button
+            type="submit"
+            disabled={!hydrated}
+            className="furniture inline-flex items-center justify-center gap-3 border border-ink bg-ink px-7 py-4 text-[12.5px] text-paper-original hover:bg-paper-original hover:text-ink"
+          >
+            <Copy value={s.submit} />
+            <span aria-hidden="true">→</span>
+          </button>
+          {/* Live region: the notice is announced when the button is pressed. */}
+          <p role="status" aria-live="polite" className="text-[15px] md:text-right" data-preview-notice={notice ? "" : undefined}>
+            {notice ? <Copy value={s.previewNotice} /> : null}
+          </p>
+          <noscript>
+            <p className="text-[15px] md:text-right">{s.previewNotice.plain}</p>
+          </noscript>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-2 text-[15px]">
@@ -113,5 +136,23 @@ export function SignatureForm() {
         </p>
       </div>
     </form>
+  );
+}
+
+/** Ticked lines by name, with the pen X in front of each. */
+function TickedList({ lines }: { lines: readonly { id: string; name: { legal: string; plain: string } }[] }) {
+  return (
+    <ul className="flex flex-wrap gap-x-6 gap-y-1">
+      {lines.map((l) => (
+        <Fragment key={l.id}>
+          <li className="flex items-baseline gap-2">
+            <span aria-hidden="true" className="font-medium text-pen">
+              ✕
+            </span>
+            <Copy value={l.name} />
+          </li>
+        </Fragment>
+      ))}
+    </ul>
   );
 }

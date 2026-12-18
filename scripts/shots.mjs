@@ -29,7 +29,13 @@
  * - the licence numbers read 0752419 and 0H10320 in both registers;
  * - no horizontal scroll anywhere on the page, in both registers;
  * - at 390: coverage tick targets are 44px, and the SIGN HERE tab covers
- *   no § 6 field and not the § 2 slip.
+ *   no § 6 field and not the § 2 slip;
+ * - the three § 2 groups open and close (pass-4 §6), and the preview strip,
+ *   when the build has one, sits on top with the header under it (pass-4 §1);
+ * - pass-4 §3, in a second browser with real scrollbars, at 390, 768, 1024,
+ *   1100, 1440 and 1920, both registers: at p = 0 the rightmost column of the
+ *   sheet ends inside the viewport minus the page margin, with no horizontal
+ *   overflow.
  *
  *   BASE_URL=http://localhost:3017 npm run shots
  *   npm run shots -- --widths 1440 --no-full
@@ -39,7 +45,18 @@ import { PNG } from "pngjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkCircles, checkLicences, checkMarginNotes, checkNoHScroll, checkPhoneHero, checkPhoneTargets, checkSheet } from "./checks.mjs";
+import {
+  checkCircles,
+  checkGroups,
+  checkLicences,
+  checkMarginNotes,
+  checkNoHScroll,
+  checkPhoneHero,
+  checkPhoneTargets,
+  checkSheet,
+  checkSheetEdge,
+  checkStrip,
+} from "./checks.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const out = join(root, "shots");
@@ -50,7 +67,9 @@ const argVal = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const SIZES = { 390: 844, 768: 1024, 1024: 768, 1440: 900, 1920: 1080 };
+const SIZES = { 390: 844, 768: 1024, 1024: 768, 1100: 800, 1440: 900, 1920: 1080 };
+/** Pass-4 §3: widths where the sheet's right edge is asserted, in a browser with real scrollbars. */
+const EDGE_WIDTHS = [390, 768, 1024, 1100, 1440, 1920];
 const widths = (argVal("--widths") ?? Object.keys(SIZES).join(",")).split(",").map(Number);
 const FULL = !args.includes("--no-full");
 const PS = [0, 0.15, 0.3, 0.45, 0.6, 0.7, 0.85, 1];
@@ -87,7 +106,8 @@ async function heroGeometry(page) {
     const s = document.querySelector("section.zoom");
     const pin = s.querySelector(".zoom-pin");
     const header = document.querySelector("header");
-    const top = s.getBoundingClientRect().top + window.scrollY - (header?.offsetHeight ?? 56);
+    // The pin starts under the sticky header, which sits under the preview strip when there is one.
+    const top = s.getBoundingClientRect().top + window.scrollY - (header?.getBoundingClientRect().bottom ?? 56);
     return { top, distance: s.offsetHeight - pin.offsetHeight };
   });
 }
@@ -207,6 +227,11 @@ for (const w of widths) {
         if (w <= 480) record(w, "phone: tick targets, SIGN HERE tab clear", await checkPhoneTargets(p2));
       }
       record(w, `no horizontal scroll (${reg})`, await checkNoHScroll(p2));
+      if (reg === "plain") {
+        const strip = await checkStrip(p2);
+        record(w, "preview strip on top, header under it", strip.fails, strip.present ? "strip present" : "no strip in this build");
+        record(w, "§ 2 groups open and close", await checkGroups(p2));
+      }
       await p2.close();
     }
   }
@@ -214,6 +239,27 @@ for (const w of widths) {
 }
 
 await browser.close();
+
+// Pass-4 §3: the sheet's right edge, measured with the scrollbar a visitor's browser has.
+{
+  const sb = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  for (const w of EDGE_WIDTHS.filter((w) => widths.includes(w))) {
+    for (const reg of ["plain", "legal"]) {
+      const ctx = await sb.newContext({ viewport: { width: w, height: SIZES[w] ?? 900 }, reducedMotion: "no-preference", deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      await page.addInitScript((r) => localStorage.setItem("alitt:register", r), reg);
+      await page.goto(BASE, { waitUntil: "networkidle" });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForSelector("section.zoom[data-marked]", { timeout: 15000 });
+      await page.waitForTimeout(800);
+      const edge = await checkSheetEdge(page);
+      record(w, `hero sheet right edge inside the page margin at p = 0 (${reg}, scrollbar ${edge.scrollbar}px)`, edge.fails, `${edge.columns} columns, right ${edge.right} ≤ ${edge.limit}`);
+      await ctx.close();
+    }
+  }
+  await sb.close();
+}
+
 console.log(summary.join("\n"));
 console.log("\nlayout checks\n" + checks.join("\n"));
 console.log(`\nframes in ${out}`);

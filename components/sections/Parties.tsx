@@ -4,6 +4,7 @@ import { Copy } from "@/components/copy/Copy";
 import { Text } from "@/components/copy/Text";
 import { MarginNote } from "@/components/annotate/Marks";
 import { FieldBox } from "@/components/form/FieldBox";
+import { digits } from "@/lib/layout";
 import { Clause } from "./Clause";
 
 type Person = (typeof copy.parties.people)[number];
@@ -15,7 +16,9 @@ const portraitHatch = {
 /**
  * § 5 Parties, on pink: exactly two "Party to this agreement" records, one
  * per person in content/site.ts (pass-3 brief B5). Each has that person's
- * office, direct line and email as field boxes with tel: and mailto: links.
+ * office, direct line and email as field boxes with tel: and mailto: links;
+ * the email box spans the card and never breaks inside the address, and
+ * licence and phone are set in Plex Sans with tabular figures (pass-4 §4, §5).
  * Portraits stay hatched placeholders (no generated people, brief §11), and
  * the margin note stays a marked blank until they write it themselves.
  */
@@ -80,13 +83,13 @@ function PartyRecord({ person, index }: { person: Person; index: number }) {
             </p>
           </FieldBox>
           <FieldBox label={<>4. <Copy value={f.licence} /></>}>
-            <p className="font-mono text-[15px] tracking-[0.04em]" data-licence={person.id}>
+            <p className={digits} data-licence={person.id}>
               <Text>{person.licence}</Text>
             </p>
           </FieldBox>
         </div>
         <div className="grid gap-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <FieldBox className="md:row-span-2" label={<>5. <Copy value={f.office} /></>}>
+          <FieldBox label={<>5. <Copy value={f.office} /></>}>
             <p className="font-medium">{office.town}</p>
             <p className="text-[15px] leading-snug">
               {office.street}
@@ -95,15 +98,16 @@ function PartyRecord({ person, index }: { person: Person; index: number }) {
             </p>
           </FieldBox>
           <FieldBox label={<>6. <Copy value={f.phone} /></>}>
-            <p>
+            <p className={digits}>
               <a href={telHref(person.phone)} className={link}>
                 {person.phone}
               </a>
             </p>
           </FieldBox>
-          <FieldBox label={<>7. <Copy value={f.email} /></>}>
-            <p className="break-all sm:break-normal">
-              <a href={`mailto:${person.email}`} className={`${link} [overflow-wrap:anywhere]`}>
+          {/* Full card width, and the address is one unbreakable word: it never splits as "gmail.c / om". */}
+          <FieldBox className="md:col-span-2" label={<>7. <Copy value={f.email} /></>}>
+            <p className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap [overflow-wrap:normal]">
+              <a href={`mailto:${person.email}`} className={link} data-email={person.id}>
                 {person.email}
               </a>
             </p>

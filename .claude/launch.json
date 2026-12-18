@@ -3,11 +3,12 @@
   "configurations": [
     {
       "name": "dev",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "npx",
       "runtimeArgs": [
-        "run",
+        "cross-env",
+        "NEXT_PUBLIC_PREVIEW=1",
+        "next",
         "dev",
-        "--",
         "-p",
         "3017"
       ],
@@ -19,6 +20,7 @@
       "runtimeArgs": [
         "cross-env",
         "NEXT_DIST_DIR=.next-2",
+        "NEXT_PUBLIC_PREVIEW=1",
         "next",
         "dev",
         "-p",

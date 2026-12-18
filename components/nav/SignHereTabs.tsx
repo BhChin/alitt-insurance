@@ -71,7 +71,7 @@ export function SignHereTabs() {
         <div className="fixed inset-0 z-[45] bg-ink/30" aria-hidden="true" onClick={close} />
         <nav
           aria-label="Clauses"
-          className="fixed bottom-0 right-0 top-14 z-50 flex w-[min(20rem,calc(100vw-3rem))] flex-col border-l border-ink bg-paper-original"
+          className="fixed bottom-0 right-0 top-[calc(3.5rem+var(--strip))] z-50 flex w-[min(20rem,calc(100vw-3rem))] flex-col border-l border-ink bg-paper-original"
         >
           <p className="furniture flex items-center justify-between border-b border-ink px-4 py-3">
             Sign here
