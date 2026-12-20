@@ -1,10 +1,7 @@
 import { Fragment } from "react";
 import { facts, formCode } from "@/content/site";
 import { fineClauses, sheetFields, targetNotice } from "@/content/fineprint";
-import { Guilloche, SEAL } from "@/components/form/Guilloche";
-
-/* The full seal fills in solid at sheet scale; a third of the repeats keeps the weave open. */
-const SHEET_SEAL = SEAL.map((r) => ({ ...r, n: Math.round(r.n / 3) }));
+import images from "@/content/images.json";
 import { HeroTarget } from "./HeroTarget";
 
 /**
@@ -57,7 +54,9 @@ export function FineSheet() {
     <div aria-hidden="true" className="sheet">
       <div className="sheet-head">
         <div className="flex items-center gap-6">
-          <Guilloche id="seal-sheet" rings={SHEET_SEAL} className="sheet-seal text-ink" strokeWidth={0.4} />
+          {/* The agency's logo, as printed on the real form (pass-5 brief §2). The sheet is aria-hidden; a plain img keeps it out of next/image's lazy loading. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={images.logo.src} width={images.logo.width} height={images.logo.height} alt="" className="sheet-logo" />
           <div className="min-w-0 flex-1">
             <p className="sheet-kicker">{facts.agencyName} · Policy declarations</p>
             <p className="sheet-title">Declarations</p>

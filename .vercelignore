@@ -5,3 +5,5 @@ shots
 node_modules
 .claude
 tsconfig.tsbuildinfo
+
+assets-source

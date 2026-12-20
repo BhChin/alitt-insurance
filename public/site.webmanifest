@@ -1,0 +1,13 @@
+{
+  "name": "Alitt Insurance",
+  "short_name": "Alitt",
+  "description": "An insurance site that opens on the fine print and reads it out loud.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/apple-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

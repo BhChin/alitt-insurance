@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Besley, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import localFont from "next/font/local";
-import { copy } from "@/content/site";
+import { copy, facts } from "@/content/site";
 import { RegisterProvider } from "@/components/copy/RegisterProvider";
 import { FurnitureDefs } from "@/components/form/Stamp";
 import { SmoothScroll } from "@/components/fx/SmoothScroll";
@@ -54,20 +54,39 @@ const hand = localFont({
   fallback: ["cursive"],
 });
 
-export const metadata: Metadata = {
-  title: copy.meta.title,
-  description: copy.meta.description,
-  /* A concept preview the agency has not approved: kept out of search indexes (public/robots.txt agrees). */
-  robots: { index: false, follow: false },
-};
-
 /**
  * NEXT_PUBLIC_PREVIEW=1 marks the build as a concept preview: a fixed strip
- * at the top of every page says so, and the header and hero pin make room
- * for it (CSS: --strip in globals.css). Unset it at launch.
+ * at the top of every page says so, the header and hero pin make room for it
+ * (CSS: --strip in globals.css), and the site stays out of search indexes
+ * (robots here and app/robots.ts). Unset it at launch.
  */
 const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
 const PREVIEW_TEXT = "Concept preview · Not the live Alitt Insurance website";
+
+/** Absolute URLs for share images and canonical links. Set NEXT_PUBLIC_SITE_URL to the real domain at launch. */
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://alittinsurance.vercel.app";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: copy.meta.title,
+  description: copy.meta.description,
+  applicationName: facts.agencyName,
+  manifest: "/site.webmanifest",
+  robots: PREVIEW ? { index: false, follow: false } : undefined,
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: facts.agencyName,
+    title: copy.meta.title,
+    description: copy.meta.description,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: copy.meta.title,
+    description: copy.meta.description,
+  },
+};
 
 export const viewport: Viewport = {
   themeColor: "#FFFFFF",

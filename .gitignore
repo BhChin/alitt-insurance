@@ -14,3 +14,10 @@ npm-debug.log*
 shots/
 .claude/settings.local.json
 .env
+
+# Pass 5: the agency site's stock cover photos (do-not-use, 19 MB) stay out of the repo; MANIFEST.md records them.
+assets-source/alitt/cover-*
+assets-source/alitt/cropped-cover-*
+assets-source/alitt/secondary-*
+assets-source/alitt/carrier_*
+assets-source/alitt/contact-us_*

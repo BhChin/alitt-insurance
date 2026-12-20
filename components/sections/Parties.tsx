@@ -4,14 +4,20 @@ import { Copy } from "@/components/copy/Copy";
 import { Text } from "@/components/copy/Text";
 import { MarginNote } from "@/components/annotate/Marks";
 import { FieldBox } from "@/components/form/FieldBox";
+import { Portrait } from "@/components/form/Portrait";
+import images from "@/content/images.json";
 import { digits } from "@/lib/layout";
 import { Clause } from "./Clause";
 
 type Person = (typeof copy.parties.people)[number];
+type Pic = { src: string; width: number; height: number };
 
 const portraitHatch = {
   backgroundImage: "repeating-linear-gradient(135deg, transparent 0 9px, rgba(16,18,20,0.18) 9px 10px)",
 };
+
+/** The one-ink print of this person's photo from the agency's site, if it has one (scripts/images.mjs). */
+const portraitOf = (id: string): Pic | undefined => (images as Record<string, Pic>)[id];
 
 /**
  * § 5 Parties, on pink: exactly two "Party to this agreement" records, one
@@ -19,8 +25,11 @@ const portraitHatch = {
  * office, direct line and email as field boxes with tel: and mailto: links;
  * the email box spans the card and never breaks inside the address, and
  * licence and phone are set in Plex Sans with tabular figures (pass-4 §4, §5).
- * Portraits stay hatched placeholders (no generated people, brief §11), and
- * the margin note stays a marked blank until they write it themselves.
+ * The portrait is the agency's own photo of the person, cropped and printed
+ * in one ink, attached inside the photo box (pass-5 brief §3); anyone without
+ * a photo on the agency's site keeps the hatched placeholder (no generated
+ * people, brief §11). The margin note stays a marked blank until they write
+ * it themselves.
  */
 export function Parties() {
   const people = copy.parties.people;
@@ -44,6 +53,8 @@ function PartyRecord({ person, index }: { person: Person; index: number }) {
   const f = copy.parties.fields;
   const office = offices.find((o) => o.id === person.office)!;
   const noteIsReal = !isPlaceholder(person.note);
+  const pic = portraitOf(person.id);
+  const role: string = person.role;
 
   return (
     <article
@@ -54,16 +65,22 @@ function PartyRecord({ person, index }: { person: Person; index: number }) {
         <Copy k="parties.recordLabel" /> · No. {index + 1}
       </p>
 
-      <div
-        role="img"
-        aria-label={`${f.portrait.plain}: placeholder`}
-        className="grid aspect-[4/5] w-full max-w-[9rem] place-items-center border border-ink sm:max-w-none"
-        style={portraitHatch}
-      >
-        <span className="furniture bg-paper-pink px-1.5 py-0.5">
-          <Copy value={f.portrait} />
-        </span>
-      </div>
+      {pic ? (
+        <div className="grid aspect-[4/5] w-full max-w-[9rem] place-items-center border border-ink p-2 sm:max-w-none" style={portraitHatch}>
+          <Portrait src={pic.src} width={pic.width} height={pic.height} alt={`${person.name}, ${role}`} />
+        </div>
+      ) : (
+        <div
+          role="img"
+          aria-label={`${f.portrait.plain}: placeholder`}
+          className="grid aspect-[4/5] w-full max-w-[9rem] place-items-center border border-ink sm:max-w-none"
+          style={portraitHatch}
+        >
+          <span className="furniture bg-paper-pink px-1.5 py-0.5">
+            <Copy value={f.portrait} />
+          </span>
+        </div>
+      )}
 
       <div className="grid min-w-0 content-start gap-3">
         <FieldBox label={<>1. <Copy value={f.name} /></>}>

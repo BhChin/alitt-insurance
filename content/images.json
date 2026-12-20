@@ -1,0 +1,22 @@
+{
+  "logo": {
+    "src": "/images/logo.png",
+    "width": 480,
+    "height": 270
+  },
+  "logoMark": {
+    "src": "/images/logo-mark.png",
+    "width": 255,
+    "height": 120
+  },
+  "party-1": {
+    "src": "/images/portrait-party-1-print.png",
+    "width": 135,
+    "height": 168
+  },
+  "party-2": {
+    "src": "/images/portrait-party-2-print.png",
+    "width": 140,
+    "height": 175
+  }
+}

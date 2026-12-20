@@ -953,3 +953,64 @@
     @apply sr-only;
   }
 }
+
+/* ---------------------------------------------------------------- */
+/* Pass 5: the agency's photographs, attached to § 5 (brief §3).     */
+/* ---------------------------------------------------------------- */
+@layer components {
+  .portrait {
+    position: relative;
+    margin: 0;
+    border: 1px solid theme("colors.ink.DEFAULT");
+    /* The contact line: the only shadow allowed. */
+    box-shadow: 0 1px 0 theme("colors.ink.DEFAULT");
+    transform: rotate(-1.5deg);
+    background: theme("colors.paper.pink");
+  }
+  .portrait-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* One ink over the sheet: the paper colour shows through the greys. */
+    mix-blend-mode: multiply;
+  }
+  /* A fine dot screen over the print: the halftone of a photocopied form. */
+  .portrait::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, rgba(16, 18, 20, 0.55) 0.45px, transparent 0.95px);
+    background-size: 3px 3px;
+    mix-blend-mode: multiply;
+    opacity: 0.4;
+  }
+  .portrait-staple {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    z-index: 1;
+    color: theme("colors.ink.DEFAULT");
+    transform: translateX(-50%) rotate(-7deg);
+  }
+  /* Legalese: square in its box, no staple, no tilt. */
+  html[data-register="legal"] .portrait {
+    transform: none;
+  }
+  html[data-register="legal"] .portrait-staple {
+    display: none;
+  }
+
+  /* The sheet masthead's logo (brief §2), in place of the seal. */
+  .sheet-logo {
+    display: block;
+    width: auto;
+    height: 96px;
+    flex: none;
+  }
+  @media (min-width: 768px) {
+    .sheet-logo {
+      height: 132px;
+    }
+  }
+}

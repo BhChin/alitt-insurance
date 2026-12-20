@@ -1,9 +1,10 @@
+import Image from "next/image";
 import { facts } from "@/content/site";
+import images from "@/content/images.json";
 import { Copy } from "@/components/copy/Copy";
 import { RegisterSwitch } from "@/components/copy/RegisterSwitch";
-import { Guilloche, SEAL_SMALL } from "@/components/form/Guilloche";
 
-/** The form header: wordmark, register switch, quote link. */
+/** The form header: logo mark and wordmark, register switch, quote link. */
 export function Header() {
   return (
     <>
@@ -19,14 +20,23 @@ export function Header() {
             href="#declarations"
             className="furniture flex items-center gap-2.5 whitespace-nowrap text-ink no-underline sm:text-[13px] sm:tracking-[0.14em]"
           >
-            {/* Guilloche seal: logo stand-in until a real logo arrives (brief §12 q5). */}
-            <Guilloche
-              id="seal-header"
-              rings={SEAL_SMALL}
-              strokeWidth={0.3}
-              className="hidden h-9 w-9 shrink-0 sm:block"
+            {/*
+             * The agency's wave mark, from its own logo (pass-5 brief §2). The
+             * lockup's wordmark is unreadable at header height, so the mark
+             * stands alone and the name stays typeset beside it. The name is
+             * the link text, so the image is decorative.
+             */}
+            <Image
+              src={images.logoMark.src}
+              width={images.logoMark.width}
+              height={images.logoMark.height}
+              alt=""
+              unoptimized
+              loading="eager"
+              className="h-7 w-auto shrink-0 sm:h-8"
             />
-            {facts.agencyName}
+            {/* On phones the mark and the register switch share 390px: the name stays as the link's accessible text only. */}
+            <span className="sr-only sm:not-sr-only">{facts.agencyName}</span>
           </a>
           <div className="flex shrink-0 items-center gap-5">
             <RegisterSwitch />
